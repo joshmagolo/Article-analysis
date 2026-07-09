@@ -1,10 +1,12 @@
-import re
 
+import re
 from collections import Counter
-## News article= 
+
+# ==========================================
+# News Article
+# ==========================================
 
 article = """
-ACME Inc. Unveils Revolutionary Apple Pie Machine, Transforming Baking with Automation
 
 ACME Inc., a leading innovator in culinary technology, has launched a groundbreaking new device that promises to revolutionize the way apple pies are made. Dubbed the “Apple Pie Master,” this machine combines cutting-edge technology with traditional baking techniques to automate the entire pie-making process, ensuring perfect pies every time.
 
@@ -46,46 +48,94 @@ The Apple Pie Master from ACME Inc. represents a significant advancement in the 
 
 
 """
-## Count Occurance of a word
- 
-Search_word="apple"
 
-word_count = len(re.findall(rf"\b{re.escape(Search_word)}\b", article, re.IGNORECASE) )
- 
 
- ## Finding the most common word in the article
+# ==========================================
+# Functions
+# ==========================================
 
-most_common_word = re.sub(r'[^\w\s]', '', article.lower())
-word = most_common_word.split()
-frequency = Counter (word)
-most_common_word, occurrences = frequency.most_common(1)[0]
+def extract_words(text):
+    """
+    Extract all words from the text and convert them to lowercase.
+    """
+    return re.findall(r"\b[a-zA-Z']+\b", text.lower())
 
-## Average Word length
 
-average_word_length = sum(len(word) for word in word) / len(word)
+def count_word_occurrences(text, search_word):
+    """
+    Count how many times a specific word appears.
+    """
+    words = extract_words(text)
+    return words.count(search_word.lower())
 
-## Count paragraphs in the article
 
-paragraphs = [p for p in article.strip().split("\n\n") if p.strip()]
+def most_common_word(text):
+    """
+    Return the most frequently occurring word and its count.
+    """
+    words = extract_words(text)
+    word_counts = Counter(words)
+    return word_counts.most_common(1)[0]
 
-paragraph_count = len(paragraphs)
 
-## Count sentences in the Article
-sentences=re.split(r'[.!?]+',article)
-sentences =[s for  s in sentences if  s.strip()]
-sentence_count = len(sentences)
+def average_word_length(text):
+    """
+    Calculate the average length of all words.
+    """
+    words = extract_words(text)
 
-## Dispaly results
-print("=" * 45)
-print("NEWS ARTICLE ANALYSIS")
-print("=" * 45)
+    total_letters = sum(len(word) for word in words)
+    return total_letters / len(words)
 
-print(f"Occurrences of '{Search_word}': {word_count}")
 
-print(f"Most common word: '{most_common_word}' ({occurrences} times)")
+def count_paragraphs(text):
+    """
+    Count the number of paragraphs in the article.
+    """
+    paragraphs = [paragraph for paragraph in text.strip().split("\n\n") if paragraph.strip()]
+    return len(paragraphs)
 
-print(f"Average word length: {average_word_length:.2f} characters")
 
-print(f"Number of paragraphs: {paragraph_count}")
+def count_sentences(text):
+    """
+    Count the number of sentences in the article.
+    """
+    sentences = re.split(r"[.!?]+", text)
+    sentences = [sentence for sentence in sentences if sentence.strip()]
+    return len(sentences)
 
-print(f"Number of sentences: {sentence_count}")
+
+# ==========================================
+# Main Program
+# ==========================================
+
+def main():
+
+    print("=" * 50)
+    print("        NEWS ARTICLE ANALYSIS")
+    print("=" * 50)
+
+    search_word = input("Enter a word to search for: ")
+
+    word_occurrences = count_word_occurrences(article, search_word)
+
+    common_word, frequency = most_common_word(article)
+
+    average_length = average_word_length(article)
+
+    paragraph_count = count_paragraphs(article)
+
+    sentence_count = count_sentences(article)
+
+    print("\nAnalysis Results")
+    print("-" * 50)
+    print(f"Occurrences of '{search_word}': {word_occurrences}")
+    print(f"Most common word: '{common_word}' ({frequency} times)")
+    print(f"Average word length: {average_length:.2f} characters")
+    print(f"Number of paragraphs: {paragraph_count}")
+    print(f"Number of sentences: {sentence_count}")
+
+
+# Run the program
+if __name__ == "__main__":
+    main()
